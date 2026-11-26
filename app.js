@@ -4,11 +4,13 @@
    ✅ LO ÚNICO QUE NECESITÁS EDITAR ESTÁ EN ESTE BLOQUE "CONFIG".
    ========================================================== */
 const CONFIG = {
-  // 1) WHATSAPP DE PICA: solo números, con código de país (Argentina = 549 + código de área sin 0 + número).
-  //    Ejemplo: 5493885123456
+  // 1) WHATSAPP DEL EQUIPO HUMANO. PICA ahora chatea dentro de la web (sin WhatsApp).
+  //    Este número se usa solo para el enlace discreto "hablar con una persona" del chat
+  //    y para los botones "Sumar mi local" / "Consultar pauta".
+  //    Solo números, con código de país (Argentina = 549 + código de área sin 0 + número). Ej: 5493885123456
   WHATSAPP_PICA: "5493880000000",
 
-  // Mensajes predefinidos de los botones (data-wa="hola" | "b2b" | "pauta" en index.html)
+  // Mensajes predefinidos de WhatsApp: "hola" (enlace del chat) | "b2b" y "pauta" (botones data-wa en index.html)
   MENSAJES: {
     hola:  "¡Hola PICA! Quiero información sobre Perico.",
     b2b:   "Hola, quiero sumar mi comercio a Perico A La Carta.",
@@ -64,6 +66,7 @@ function normalizeItem(r) {
     nombre: r.nombre || "",
     categoria: r.categoria || "Comercios",
     rubro: r.rubro || "",
+    claves: Array.isArray(r.palabras_clave) ? r.palabras_clave.join(" ") : (r.palabras_clave || ""), // opcional: ayuda al buscador de PICA
     descripcion: r.descripcion || "",
     direccion: r.direccion || "",
     maps: r.maps || "",
@@ -128,9 +131,10 @@ function mapsUrl(i) {
 function card(i) {
   const st = statusOf(i);
   const share = `https://wa.me/?text=${encodeURIComponent(`${i.nombre} (${i.categoria}) en Perico: ${mapsUrl(i)}\nVisto en Perico A La Carta: ${location.href.split("#")[0]}`)}`;
-  const consulta = i.whatsapp
-    ? waLink(i.whatsapp, `Hola, te escribo desde Perico A La Carta. Quería consultar por ${i.nombre}.`)
-    : waLink(CONFIG.WHATSAPP_PICA, `Hola PICA, quiero el contacto de ${i.nombre}.`);
+  // Si el local tiene WhatsApp propio, consulta directa; si no, se la hace a PICA en el chat.
+  const consultaBtn = i.whatsapp
+    ? `<a class="act wa" href="${esc(waLink(i.whatsapp, `Hola, te escribo desde Perico A La Carta. Quería consultar por ${i.nombre}.`))}" target="_blank" rel="noopener">Consultar</a>`
+    : `<button type="button" class="act wa" data-ask="${esc(i.nombre)}">Preguntar a PICA</button>`;
   return `<article class="card${i.destacado ? " featured" : ""}">
     ${i.destacado ? '<span class="badge">⭐ Destacado</span>' : ""}
     <div class="meta"><span>${esc(i.categoria)}${i.rubro ? " · " + esc(i.rubro) : ""}</span>${i.verificado ? "<span>✔ Verificado</span>" : ""}</div>
@@ -140,7 +144,7 @@ function card(i) {
     <div><span class="status ${st.cls}">${st.txt}</span></div>
     <div class="actions">
       <a class="act primary" href="${esc(mapsUrl(i))}" target="_blank" rel="noopener">Cómo llegar</a>
-      <a class="act wa" href="${esc(consulta)}" target="_blank" rel="noopener">Consultar</a>
+      ${consultaBtn}
       <a class="act" href="${esc(share)}" target="_blank" rel="noopener" aria-label="Compartir ${esc(i.nombre)} por WhatsApp">Compartir</a>
     </div>
   </article>`;
@@ -154,7 +158,7 @@ function render() {
   $("#count").textContent = `${list.length} resultado${list.length === 1 ? "" : "s"}`;
   $("#cards").innerHTML = list.length
     ? list.map(card).join("")
-    : `<div class="empty">No encontramos resultados para tu búsqueda.<br>Probá con otra palabra o preguntale a <a href="${esc(waLink(CONFIG.WHATSAPP_PICA, CONFIG.MENSAJES.hola))}" target="_blank" rel="noopener"><b>PICA</b></a>.</div>`;
+    : `<div class="empty">No encontramos resultados para tu búsqueda.<br>Probá con otra palabra o preguntale a <button type="button" class="chat-link" data-chat>PICA</button>.</div>`;
 }
 
 function renderPills() {
@@ -173,8 +177,170 @@ $("#menu").addEventListener("click", () => {
 });
 $("#links").addEventListener("click", (e) => { if (e.target.tagName === "A") $("#links").classList.remove("open"); });
 
+/* ==========================================================
+   CHAT DE PICA · motor de búsqueda 100% local (sin servidor ni API keys)
+   Busca en los datos cargados desde data.json (o Google Sheets).
+   - Textos de bienvenida y botones rápidos: objeto PICA.
+   - Sinónimos ("remís" → Transporte, etc.): lista INTENCIONES.
+   - Campo opcional "palabras_clave" en cada local (data.json o columna en la hoja):
+     palabras separadas por espacio que ayudan a encontrarlo. Ej: "empanadas humita locro"
+   ========================================================== */
+const PICA = {
+  BIENVENIDA: "¡Hola! Soy PICA, el asistente de Perico 🦜 Contame qué necesitás y te muestro opciones de la guía.",
+  SUGERENCIAS: ["¿Qué días hay feria?", "Dónde comer", "Alojamientos", "Remises y transporte"],
+  MAX_RESULTADOS: 4
+};
+const INTENCIONES = [
+  { cat: "Ferias", re: /feri|mercad|puesto/ },
+  { cat: "Gastronomía", re: /\bcomer\b|comida|restaur|almorz|cenar|empanad|pizz|cafe|panader|hambur|helad|minuta|merienda/ },
+  { cat: "Alojamientos", re: /aloj|hosped|hotel|dormir|cabana|hostel|posada|camping|pernoct/ },
+  { cat: "Transporte", re: /remis|taxi|transport|colectivo|omnibus|\bbus\b|terminal|combi|traslad/ },
+  { cat: "Comercios", re: /compr|tienda|negoci|comerci|ropa|ferreter|supermerc|kiosc|farmaci|regalo/ },
+  { cat: "Espacios Productivos", re: /product|huerta|chacra|finca|tabaco|agro|cultiv|campo|artesan|taller/ }
+];
+const STOP = new Set(("el la los las un una unos unas de del al a en y o e u que cual cuales donde hay es son ser quiero quisiera busco buscar buscando necesito me te se mi tu su sus para por con sin como dia dias hoy cuando hora horario horarios todos todas algun alguna algo estoy esta este esto ese esa muy mas menos puedo puede podes decime dime mostrame pasame info informacion saber").split(" "));
+const DIAS = ["", "lun", "mar", "mié", "jue", "vie", "sáb", "dom"];
+const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+const fmtHorarios = (i) => i.horarios.map((h) => `${h.d1 === h.d2 ? DIAS[h.d1] : DIAS[h.d1] + " a " + DIAS[h.d2]} ${hhmm(h.a)}–${hhmm(h.c)}`).join(" · ");
+
+const chat = { el: $("#chat"), log: $("#chatLog"), chips: $("#chatChips"), input: $("#chatInput"), started: false, busy: false };
+
+function openChat(skipWelcome) {
+  chat.el.hidden = false;
+  document.body.classList.add("chat-open");
+  $("#fab").setAttribute("aria-expanded", "true");
+  if (!chat.started) {
+    chat.started = true;
+    if (skipWelcome) setChips(PICA.SUGERENCIAS);
+    else botSay({ text: PICA.BIENVENIDA, human: true }, 450);
+  }
+  if (window.matchMedia("(min-width:720px)").matches) setTimeout(() => chat.input.focus(), 50);
+}
+function closeChat(returnFocus = true) {
+  chat.el.hidden = true;
+  document.body.classList.remove("chat-open");
+  $("#fab").setAttribute("aria-expanded", "false");
+  if (returnFocus) $("#fab").focus();
+}
+
+function addMsg(cls, html) {
+  const d = document.createElement("div");
+  d.className = "msg " + cls;
+  d.innerHTML = html;
+  chat.log.appendChild(d);
+  return d;
+}
+function setChips(list) {
+  chat.chips.innerHTML = (list || []).map((c) => `<button type="button" class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join("");
+}
+const humanLink = () => `<a class="human" href="${esc(waLink(CONFIG.WHATSAPP_PICA, CONFIG.MENSAJES.hola))}" target="_blank" rel="noopener">¿Preferís hablar con una persona? Escribinos por WhatsApp</a>`;
+
+function miniCard(i) {
+  const st = statusOf(i);
+  const horas = i.horarios.length ? `<span>🕒 ${esc(fmtHorarios(i))}</span>` : "";
+  return `<div class="mini${i.destacado ? " featured" : ""}">
+    <b>${esc(i.nombre)}${i.destacado ? " ⭐" : ""}</b>
+    <span class="mini-meta">${esc(i.categoria)}${i.rubro ? " · " + esc(i.rubro) : ""}</span>
+    <span>📍 ${esc(i.direccion)}</span>${horas}
+    <span class="status ${st.cls}">${st.txt}</span>
+    <a class="act primary" href="${esc(mapsUrl(i))}" target="_blank" rel="noopener">Cómo llegar</a>
+  </div>`;
+}
+function renderReply(r) {
+  let h = `<p>${r.text}</p>`;
+  if (r.items) h += r.items.map(miniCard).join("");
+  if (r.guia) h += `<button type="button" class="chat-link" data-guia data-cat="${esc(r.guia.cat)}" data-q="${esc(r.guia.q)}">Ver todo en la guía</button>`;
+  if (r.human) h += humanLink();
+  return h;
+}
+function botSay(r, delay = 600) {
+  chat.busy = true;
+  const t = addMsg("bot typing", "<span></span><span></span><span></span>");
+  chat.log.scrollTop = chat.log.scrollHeight;
+  setTimeout(() => {
+    t.remove();
+    const m = addMsg("bot", renderReply(r));
+    chat.log.scrollTop = m.offsetTop - 8;
+    setChips(r.chips || PICA.SUGERENCIAS);
+    chat.busy = false;
+  }, delay);
+}
+
+function ask(text) {
+  text = text.trim();
+  if (!text || chat.busy) return;
+  addMsg("user", esc(text));
+  chat.log.scrollTop = chat.log.scrollHeight;
+  setChips([]);
+  botSay(answer(text));
+}
+
+function answer(raw) {
+  const n = norm(raw).replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+  if (!state.items.length) return { text: "Todavía estoy cargando la guía. Probá de nuevo en unos segundos." };
+  if (/^(hola|ola|hey|buenas|buen dia|buenos dias|buenas tardes|buenas noches)$/.test(n)) return { text: "¡Hola! 🦜 ¿Qué estás buscando en Perico?" };
+  if (/^(gracias|muchas gracias|genial|buenisimo|perfecto|ok|dale|listo)$/.test(n)) return { text: "¡De nada! Si necesitás algo más, acá estoy 🦜" };
+  if (/\b(humano|persona|equipo|asesor|alguien)\b/.test(n)) return { text: "Claro, el equipo te atiende por WhatsApp.", human: true };
+
+  const cats = INTENCIONES.filter((x) => x.re.test(n)).map((x) => x.cat);
+  CONFIG.CATEGORIAS.forEach((c) => { if (n.includes(norm(c)) && !cats.includes(c)) cats.push(c); });
+  const tokens = n.split(" ").filter((w) => w.length > 2 && !STOP.has(w) && !INTENCIONES.some((x) => x.re.test(w))).map((w) => (w.length > 4 ? w.replace(/(es|s)$/, "") : w));
+
+  const results = state.items.map((i) => {
+    const f = { nombre: norm(i.nombre), rubro: norm(i.rubro), claves: norm(i.claves), resto: norm(`${i.descripcion} ${i.direccion} ${i.categoria}`) };
+    const has = (txt, t) => (" " + txt.replace(/[^a-z0-9]+/g, " ")).includes(" " + t); // coincide al inicio de una palabra
+    let s = cats.includes(i.categoria) ? 5 : 0;
+    tokens.forEach((t) => {
+      if (has(f.nombre, t)) s += 3;
+      if (has(f.rubro, t) || has(f.claves, t)) s += 2;
+      if (has(f.resto, t)) s += 1;
+    });
+    return { i, s };
+  }).filter((x) => x.s > 0)
+    .sort((a, b) => b.s - a.s || Number(b.i.destacado) - Number(a.i.destacado))
+    .map((x) => x.i);
+
+  if (!results.length && cats.length) {
+    const lista = cats.map((c) => `<b>${esc(c)}</b>`).join(" y ");
+    return { text: `Por ahora no hay lugares de ${lista} cargados en la guía 🌱 Si tenés uno, podés sumarlo desde “Sumá tu comercio”. Mientras tanto, mirá otras categorías:`, chips: CONFIG.CATEGORIAS.filter((c) => !cats.includes(c)), human: true };
+  }
+  if (!results.length) {
+    return { text: "No encontré algo exacto para eso 🤔 Pero en la guía tenemos estas categorías. Tocá la que quieras:", chips: CONFIG.CATEGORIAS, human: true };
+  }
+  const shown = results.slice(0, PICA.MAX_RESULTADOS);
+  const cat = cats.length === 1 ? cats[0] : "";
+  const opciones = results.length === 1 ? "opción" : "opciones";
+  let text = cat
+    ? `Encontré ${results.length} ${opciones} en <b>${esc(cat)}</b>:`
+    : `Esto es lo que encontré para “${esc(raw)}”:`;
+  if (/dia|cuando|horario|hora|abre|abierto/.test(n) && shown.every((i) => !i.horarios.length)) {
+    text += " Todavía no tenemos los días y horarios cargados, conviene consultarlo con el lugar.";
+  }
+  if (results.length > shown.length) text += ` Te muestro ${shown.length}.`;
+  return { text, items: shown, guia: { cat, q: cat ? "" : raw }, human: true };
+}
+
+/* Eventos del chat */
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-chat]")) { openChat(); return; }
+  const a = e.target.closest("[data-ask]");
+  if (a) { openChat(true); ask(a.dataset.ask); return; }
+  const c = e.target.closest("[data-chip]");
+  if (c) { ask(c.dataset.chip); return; }
+  const g = e.target.closest("[data-guia]");
+  if (g) {
+    state.cat = g.dataset.cat || "Todos"; state.q = g.dataset.q || "";
+    $("#q").value = state.q; renderPills(); render();
+    closeChat(false);
+    $("#guia").scrollIntoView({ behavior: "smooth" });
+  }
+});
+$("#chatClose").addEventListener("click", () => closeChat());
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !chat.el.hidden) closeChat(); });
+$("#chatForm").addEventListener("submit", (e) => { e.preventDefault(); ask(chat.input.value); chat.input.value = ""; });
+
 /* ---------- Inicio ---------- */
-// Botones de WhatsApp de PICA: cualquier <a data-wa="hola|b2b|pauta">
+// Botones de WhatsApp del equipo: cualquier <a data-wa="hola|b2b|pauta">
 document.querySelectorAll("[data-wa]").forEach((a) => {
   a.href = waLink(CONFIG.WHATSAPP_PICA, CONFIG.MENSAJES[a.dataset.wa] || CONFIG.MENSAJES.hola);
 });
@@ -185,4 +351,4 @@ $("#social").innerHTML = Object.entries(CONFIG.REDES).filter(([, u]) => u)
 renderPills();
 loadData()
   .then((items) => { state.items = items; render(); setInterval(render, 60000); }) // refresca "abierto/cerrado" cada minuto
-  .catch(() => { $("#cards").innerHTML = '<div class="empty">No pudimos cargar la guía. Actualizá la página o escribile a PICA.</div>'; });
+  .catch(() => { $("#cards").innerHTML = '<div class="empty">No pudimos cargar la guía. Actualizá la página o preguntale a PICA.</div>'; });

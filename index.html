@@ -23,7 +23,7 @@
     <nav class="links" id="links" aria-label="Principal">
       <a href="#guia">Guía</a><a href="#pica">PICA</a><a href="#sumate">Sumá tu comercio</a><a href="#mapa">Mapa</a>
     </nav>
-    <a class="btn btn-wa nav-cta" data-wa="hola" target="_blank" rel="noopener">Hablar con PICA</a>
+    <button type="button" class="btn btn-pica nav-cta" data-chat>Hablar con PICA</button>
     <button class="menu" id="menu" aria-label="Abrir menú" aria-expanded="false">☰</button>
   </div>
 </header>
@@ -36,7 +36,7 @@
         <h1>Comprá, comé y recorré Perico.</h1>
         <p>Ferias, comercios, gastronomía, espacios productivos, alojamientos y transporte de Ciudad Perico, en una sola guía. Y si querés una respuesta rápida, preguntale a PICA por WhatsApp.</p>
         <div class="hero-actions">
-          <a class="btn btn-wa" data-wa="hola" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Z"/></svg>Hablar con PICA</a>
+          <button type="button" class="btn btn-pica" data-chat>💬 Hablar con PICA</button>
           <a class="btn btn-ghost" href="#guia">Explorar la guía</a>
         </div>
         <div class="proof"><span>🛍️ Compras</span><span>🍴 Gastronomía</span><span>🌿 Ferias</span><span>🚌 Servicios</span></div>
@@ -65,11 +65,11 @@
         <div><h2>¿Cómo funciona PICA?</h2><p class="lead">El asistente virtual de Perico: informa, conecta y acompaña.</p></div>
       </div>
       <ol class="steps">
-        <li><strong>Abrí el chat</strong><span>Tocá el botón verde y se abre WhatsApp con el mensaje listo.</span></li>
+        <li><strong>Abrí el chat</strong><span>Tocá el botón y el chat se abre acá mismo, sin salir de la página.</span></li>
         <li><strong>Contale qué necesitás</strong><span>Dónde comer, qué feria hay, dónde dormir o cómo moverte.</span></li>
-        <li><strong>Recibí la respuesta</strong><span>PICA te pasa datos, ubicación y el contacto directo del local.</span></li>
+        <li><strong>Recibí la respuesta</strong><span>PICA te muestra opciones con dirección, horario y cómo llegar.</span></li>
       </ol>
-      <a class="btn btn-wa" data-wa="hola" target="_blank" rel="noopener">Empezar a chatear</a>
+      <button type="button" class="btn btn-pica" data-chat>Empezar a chatear</button>
     </div>
   </section>
 
@@ -113,11 +113,26 @@
   </div>
 </footer>
 
-<!-- Botón flotante PICA -->
-<a class="fab" id="fab" data-wa="hola" target="_blank" rel="noopener" aria-label="Hablar con PICA por WhatsApp">
-  <span class="fab-tip">¡Hola! Soy PICA, ¿te ayudo?</span>
-  <span class="fab-btn"><span class="avatar"></span><i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Z"/></svg></i></span>
-</a>
+<!-- Botón flotante PICA: abre el chat integrado -->
+<button type="button" class="fab" id="fab" data-chat aria-label="Abrir chat con PICA" aria-expanded="false" aria-controls="chat">
+  <span class="fab-tip">Preguntale a PICA</span>
+  <span class="fab-btn"><span class="avatar"></span><i class="online"></i></span>
+</button>
+
+<!-- Ventana de chat de PICA (la lógica está en app.js) -->
+<section class="chat" id="chat" role="dialog" aria-label="Chat con PICA" hidden>
+  <header class="chat-head">
+    <span class="avatar" role="img" aria-label="PICA"></span>
+    <div><strong>PICA · Asistente de Perico</strong><small>En línea</small></div>
+    <button type="button" class="chat-x" id="chatClose" aria-label="Cerrar chat">✕</button>
+  </header>
+  <div class="chat-log" id="chatLog" role="log" aria-live="polite"></div>
+  <div class="chat-chips" id="chatChips"></div>
+  <form class="chat-form" id="chatForm">
+    <input id="chatInput" type="text" placeholder="Escribí tu consulta…" aria-label="Escribí tu consulta" autocomplete="off">
+    <button type="submit" aria-label="Enviar">➤</button>
+  </form>
+</section>
 
 <script src="app.js"></script>
 </body>
