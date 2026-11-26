@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Perico A La Carta: guía de compras, gastronomía, ferias, espacios productivos y servicios de Ciudad Perico, Jujuy. Consultá con PICA por WhatsApp.">
+<meta name="theme-color" content="#0f4c45">
+<meta property="og:title" content="Perico A La Carta · Tu guía para descubrir Perico">
+<meta property="og:description" content="Comercios, ferias, gastronomía y servicios de Perico, Jujuy.">
+<meta property="og:image" content="loro.jpeg">
+<title>Perico A La Carta · Tu guía para descubrir Perico</title>
+<link rel="icon" href="loro.jpeg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="#inicio"><span class="avatar" role="img" aria-label="Perico, el loro de PICA"></span><span>Perico A La Carta<small>Guía de Ciudad Perico</small></span></a>
+    <nav class="links" id="links" aria-label="Principal">
+      <a href="#guia">Guía</a><a href="#pica">PICA</a><a href="#sumate">Sumá tu comercio</a><a href="#mapa">Mapa</a>
+    </nav>
+    <a class="btn btn-wa nav-cta" data-wa="hola" target="_blank" rel="noopener">Hablar con PICA</a>
+    <button class="menu" id="menu" aria-label="Abrir menú" aria-expanded="false">☰</button>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="inicio">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>Comprá, comé y recorré Perico.</h1>
+        <p>Ferias, comercios, gastronomía, espacios productivos, alojamientos y transporte de Ciudad Perico, en una sola guía. Y si querés una respuesta rápida, preguntale a PICA por WhatsApp.</p>
+        <div class="hero-actions">
+          <a class="btn btn-wa" data-wa="hola" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Z"/></svg>Hablar con PICA</a>
+          <a class="btn btn-ghost" href="#guia">Explorar la guía</a>
+        </div>
+        <div class="proof"><span>🛍️ Compras</span><span>🍴 Gastronomía</span><span>🌿 Ferias</span><span>🚌 Servicios</span></div>
+      </div>
+      <img class="hero-logo" src="loro.jpeg" alt="Logo de Perico A La Carta con el loro Perico, PICA asistente virtual" width="600" height="600">
+    </div>
+  </section>
+
+  <!-- GUÍA: buscador + filtros + tarjetas -->
+  <section id="guia">
+    <div class="wrap">
+      <h2>Encontrá lo que buscás</h2>
+      <p class="lead">Escribí un nombre, rubro o producto, o elegí una categoría.</p>
+      <div class="search"><input id="q" type="search" placeholder="Ej. empanadas, feria, hospedaje, remís…" aria-label="Buscar en la guía" autocomplete="off"></div>
+      <div class="pills" id="pills" role="group" aria-label="Categorías"></div>
+      <div class="count" id="count" aria-live="polite"></div>
+      <div class="cards" id="cards"></div>
+    </div>
+  </section>
+
+  <!-- CÓMO FUNCIONA PICA -->
+  <section class="pica" id="pica">
+    <div class="wrap">
+      <div class="pica-head">
+        <span class="avatar" role="img" aria-label="Perico, el loro de PICA"></span>
+        <div><h2>¿Cómo funciona PICA?</h2><p class="lead">El asistente virtual de Perico: informa, conecta y acompaña.</p></div>
+      </div>
+      <ol class="steps">
+        <li><strong>Abrí el chat</strong><span>Tocá el botón verde y se abre WhatsApp con el mensaje listo.</span></li>
+        <li><strong>Contale qué necesitás</strong><span>Dónde comer, qué feria hay, dónde dormir o cómo moverte.</span></li>
+        <li><strong>Recibí la respuesta</strong><span>PICA te pasa datos, ubicación y el contacto directo del local.</span></li>
+      </ol>
+      <a class="btn btn-wa" data-wa="hola" target="_blank" rel="noopener">Empezar a chatear</a>
+    </div>
+  </section>
+
+  <!-- B2B -->
+  <section id="sumate">
+    <div class="wrap">
+      <div class="b2b-box">
+        <div>
+          <h2>Sumá tu comercio o pautá con nosotros</h2>
+          <p class="lead">Para comerciantes, emprendedores, productores y para el municipio: aparecé en la guía que consultan vecinos y visitantes.</p>
+          <div class="b2b-actions" style="margin-top:20px">
+            <a class="btn btn-dark" data-wa="b2b" target="_blank" rel="noopener">Quiero sumar mi local</a>
+            <a class="btn btn-ghost" data-wa="pauta" target="_blank" rel="noopener">Consultar pauta</a>
+          </div>
+        </div>
+        <ul class="b2b-list">
+          <li><b>Ficha básica gratuita</b>Nombre, rubro, dirección, horarios y contacto.</li>
+          <li><b>Espacio destacado</b>Tu local primero en la lista, con insignia.</li>
+          <li><b>Alianzas con el municipio</b>Ferias, eventos y circuitos turísticos.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAPA -->
+  <section id="mapa" style="padding-top:0">
+    <div class="wrap">
+      <h2>Ciudad Perico en el mapa</h2>
+      <div class="map"><iframe title="Mapa de Perico, Jujuy" loading="lazy" src="https://maps.google.com/maps?q=Perico%2C%20Jujuy%2C%20Argentina&z=13&output=embed"></iframe></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <a class="brand" href="#inicio"><span class="avatar" role="img" aria-label="Perico"></span><span>Perico A La Carta<small style="color:#a9c3bc">Tu guía para descubrir Perico</small></span></a>
+      <p>Proyecto local. Verificá horarios y datos con cada comercio antes de visitarlo.</p>
+    </div>
+    <div class="social" id="social"></div>
+  </div>
+</footer>
+
+<!-- Botón flotante PICA -->
+<a class="fab" id="fab" data-wa="hola" target="_blank" rel="noopener" aria-label="Hablar con PICA por WhatsApp">
+  <span class="fab-tip">¡Hola! Soy PICA, ¿te ayudo?</span>
+  <span class="fab-btn"><span class="avatar"></span><i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Z"/></svg></i></span>
+</a>
+
+<script src="app.js"></script>
+</body>
+</html>

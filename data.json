@@ -1,0 +1,70 @@
+{
+  "_ayuda": "Para sumar un local: copiá un bloque { ... } completo, pegalo al final de la lista (separado por coma) y editá los datos. categoria debe ser UNA de: Ferias, Comercios, Espacios Productivos, Gastronomía, Alojamientos, Transporte. destacado:true lo muestra primero con insignia. whatsapp: solo números con código de país, ej. 5493885123456 (o vacío). horarios: texto 'días horas; días horas' donde días 1=lunes ... 7=domingo, ej. '1-5 09:00-13:00; 1-5 17:00-21:00; 6 09:00-13:00' (vacío = 'Horario a confirmar'). maps: opcional, si falta se arma solo con nombre + dirección.",
+  "items": [
+    {
+      "id": "plaza-san-martin",
+      "nombre": "Plaza San Martín",
+      "categoria": "Ferias",
+      "rubro": "Punto de referencia",
+      "descripcion": "Punto de referencia para explorar el centro de Perico.",
+      "direccion": "Perico, Jujuy",
+      "maps": "https://www.google.com/maps/search/?api=1&query=Plaza+San+Martin+Perico+Jujuy",
+      "whatsapp": "",
+      "horarios": "",
+      "destacado": false,
+      "verificado": false
+    },
+    {
+      "id": "feria-minorista",
+      "nombre": "Feria Minorista de Perico",
+      "categoria": "Ferias",
+      "rubro": "Feria local",
+      "descripcion": "Lugar de referencia para buscar información sobre la feria local.",
+      "direccion": "Perico, Jujuy",
+      "maps": "https://www.google.com/maps/search/?api=1&query=Feria+Minorista+Perico+Jujuy",
+      "whatsapp": "",
+      "horarios": "",
+      "destacado": false,
+      "verificado": false
+    },
+    {
+      "id": "tu-comercio",
+      "nombre": "Tu comercio puede aparecer acá",
+      "categoria": "Comercios",
+      "rubro": "Espacio disponible",
+      "descripcion": "Este espacio está listo para incorporar un negocio local con datos confirmados.",
+      "direccion": "Agregar dirección verificada",
+      "maps": "https://www.google.com/maps/search/?api=1&query=Comercios+Perico+Jujuy",
+      "whatsapp": "",
+      "horarios": "",
+      "destacado": true,
+      "verificado": false
+    },
+    {
+      "id": "tu-gastronomia",
+      "nombre": "Tu emprendimiento gastronómico",
+      "categoria": "Gastronomía",
+      "rubro": "Espacio disponible",
+      "descripcion": "Agregá restaurantes, cafeterías, comedores o panaderías de Perico.",
+      "direccion": "Agregar dirección verificada",
+      "maps": "https://www.google.com/maps/search/?api=1&query=Gastronomia+Perico+Jujuy",
+      "whatsapp": "",
+      "horarios": "",
+      "destacado": false,
+      "verificado": false
+    },
+    {
+      "id": "servicio-local",
+      "nombre": "Servicio local",
+      "categoria": "Comercios",
+      "rubro": "Servicios",
+      "descripcion": "Incorporá talleres, profesionales y otros servicios útiles.",
+      "direccion": "Agregar dirección verificada",
+      "maps": "https://www.google.com/maps/search/?api=1&query=Servicios+Perico+Jujuy",
+      "whatsapp": "",
+      "horarios": "",
+      "destacado": false,
+      "verificado": false
+    }
+  ]
+}
